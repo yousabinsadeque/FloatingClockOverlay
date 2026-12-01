@@ -16,7 +16,14 @@
     <Product>Floating Clock Overlay</Product>
     <Copyright>Copyright © 2026 Yousa Bin Sadeque</Copyright>
     <Version>1.4.0</Version>
+    <!-- Built into the .exe: used by Explorer, the taskbar, Alt+Tab and the app's windows. -->
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <!-- Also embedded so the tray can load the exact size Windows asks for. -->
+  <ItemGroup>
+    <EmbeddedResource Include="AppIcon.ico" LogicalName="AppIcon.ico" />
+  </ItemGroup>
 
   <!-- Share the Mac app's translations. -->
   <ItemGroup>

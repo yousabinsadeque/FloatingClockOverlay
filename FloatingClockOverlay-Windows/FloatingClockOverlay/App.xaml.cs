@@ -110,7 +110,7 @@ public partial class App : System.Windows.Application
 
         _trayIcon = new Forms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = LoadTrayIcon(),
             Visible = true,
             Text = "Floating Clock Overlay"
         };
@@ -126,6 +126,19 @@ public partial class App : System.Windows.Application
 
         Updater.StartAutomaticChecks(s);
         InstallTracker.TrackFirstLaunchIfNeeded(s);
+    }
+
+    // The app icon at the tray's size (16 px at 100% scaling, larger on high-DPI screens),
+    // so Windows doesn't shrink a big frame and blur it. Falls back to the generic icon.
+    private static System.Drawing.Icon LoadTrayIcon()
+    {
+        try
+        {
+            using var stream = typeof(App).Assembly.GetManifestResourceStream("AppIcon.ico");
+            if (stream != null) return new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
+        }
+        catch { }
+        return System.Drawing.SystemIcons.Application;
     }
 
     // ── Tray menu (matches the Mac menu-bar menu) ─────────────
