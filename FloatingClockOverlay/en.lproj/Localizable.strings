@@ -158,3 +158,15 @@
 "Screen Recording is on. Restart to apply it." = "Screen Recording is on. Restart to apply it.";
 "Already turned it on? macOS needs a restart to apply it." = "Already turned it on? macOS needs a restart to apply it.";
 "Can't update the app in this folder. Please download the new version from the website." = "Can't update the app in this folder. Please download the new version from the website.";
+
+/* Screen Recording note (v1.5) */
+"Adaptive Color needs Screen Recording" = "Adaptive Color needs Screen Recording";
+"Floating Clock Overlay only looks at the small area of the screen behind the clock, to pick a text color you can read. It never records audio, and nothing is saved or sent anywhere.\n\nmacOS may call this permission “Screen & System Audio Recording”." = "Floating Clock Overlay only looks at the small area of the screen behind the clock, to pick a text color you can read. It never records audio, and nothing is saved or sent anywhere.\n\nmacOS may call this permission “Screen & System Audio Recording”.";
+"Continue" = "Continue";
+"Not Now" = "Not Now";
+"Turned it on but it keeps asking?" = "Turned it on but it keeps asking?";
+"This often happens after an update: macOS still lists the old copy of the app." = "This often happens after an update: macOS still lists the old copy of the app.";
+"1. Click Open Settings and find Floating Clock Overlay in the list." = "1. Click Open Settings and find Floating Clock Overlay in the list.";
+"2. Select it and click the minus (−) button to remove it." = "2. Select it and click the minus (−) button to remove it.";
+"3. Click the plus (+) button, choose Floating Clock Overlay from Applications, and turn it on." = "3. Click the plus (+) button, choose Floating Clock Overlay from Applications, and turn it on.";
+"4. Click Restart Now." = "4. Click Restart Now.";

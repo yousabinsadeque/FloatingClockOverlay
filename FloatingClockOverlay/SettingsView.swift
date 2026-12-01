@@ -725,7 +725,14 @@ struct SettingsRow<Control: View>: View {
 // to rough guesses, so say so instead of failing silently.
 struct ScreenRecordingWarning: View {
     @State private var granted = ScreenSampler.hasCapturePermission
+    // Worked before but off now: most likely a stale entry after an update, so open the steps.
+    @State private var showStuckSteps = ScreenSampler.wasGrantedBefore && !ScreenSampler.hasCapturePermission
     private let poll = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+
+    private func refresh() {
+        granted = ScreenSampler.hasCapturePermission
+        if granted { ScreenSampler.rememberGranted() }
+    }
 
     var body: some View {
         if !granted {
@@ -745,11 +752,29 @@ struct ScreenRecordingWarning: View {
                 Button("Restart Now") { ScreenSampler.relaunch() }
                     .controlSize(.small)
             }
+            .padding(.horizontal, 12)
+            DisclosureGroup(isExpanded: $showStuckSteps) {
+                VStack(alignment: .leading, spacing: 3) {
+                    if ScreenSampler.wasGrantedBefore {
+                        Text("This often happens after an update: macOS still lists the old copy of the app.")
+                    }
+                    Text("1. Click Open Settings and find Floating Clock Overlay in the list.")
+                    Text("2. Select it and click the minus (−) button to remove it.")
+                    Text("3. Click the plus (+) button, choose Floating Clock Overlay from Applications, and turn it on.")
+                    Text("4. Click Restart Now.")
+                }
+                .font(.caption2).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 2)
+            } label: {
+                Text("Turned it on but it keeps asking?").font(.caption2)
+            }
             .padding(.horizontal, 12).padding(.bottom, 6)
-            .onReceive(poll) { _ in granted = ScreenSampler.hasCapturePermission }
+            .onReceive(poll) { _ in refresh() }
         } else {
             Color.clear.frame(height: 0)
-                .onReceive(poll) { _ in granted = ScreenSampler.hasCapturePermission }
+                .onReceive(poll) { _ in refresh() }
         }
     }
 }

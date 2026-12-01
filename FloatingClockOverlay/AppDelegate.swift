@@ -42,7 +42,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         InstallTracker.trackFirstLaunchIfNeeded()
         UpdateChecker.startAutomaticChecks()
         if ClockSettings.shared.adaptiveColor {
-            ScreenSampler.requestPermissionIfNeeded()
+            ScreenSampler.requestPermissionIfNeeded(fromLaunch: true)
         }
 
         // Allow the Settings quit button to trigger a real quit via notification.
