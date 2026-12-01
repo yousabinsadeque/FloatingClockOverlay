@@ -60,11 +60,42 @@ enum ScreenSampler {
     // invalidates a previously granted permission.
     static var hasCapturePermission: Bool { CGPreflightScreenCaptureAccess() }
 
-    static func requestPermissionIfNeeded() {
-        if !hasCapturePermission {
-            CGRequestScreenCaptureAccess()
+    /// Explains the permission in the app's own words, then shows the macOS prompt.
+    /// macOS labels it "Screen & System Audio Recording", which sounds like more than
+    /// the app uses, so the note says exactly what is read. On launch the note shows
+    /// at most once per build, so restarts don't nag; turning Adaptive Color on always shows it.
+    static func requestPermissionIfNeeded(fromLaunch: Bool = false) {
+        if hasCapturePermission { rememberGranted(); return }
+        let defaults = UserDefaults.standard
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        if fromLaunch && defaults.string(forKey: "screenPermissionNoteBuild") == build { return }
+        defaults.set(build, forKey: "screenPermissionNoteBuild")
+        // Run after the current toggle/launch work finishes, not inside a SwiftUI update.
+        DispatchQueue.main.async {
+            // Both Adaptive toggles can fire for one change; show a single note.
+            guard !hasCapturePermission, !noteShowing else { return }
+            noteShowing = true
+            defer { noteShowing = false }
+            if showPermissionNote() { CGRequestScreenCaptureAccess() }
         }
     }
+    private static var noteShowing = false
+
+    /// Returns true when the user chooses Continue.
+    private static func showPermissionNote() -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = NSLocalizedString("Adaptive Color needs Screen Recording", comment: "")
+        alert.informativeText = NSLocalizedString("Floating Clock Overlay only looks at the small area of the screen behind the clock, to pick a text color you can read. It never records audio, and nothing is saved or sent anywhere.\n\nmacOS may call this permission “Screen & System Audio Recording”.", comment: "")
+        alert.addButton(withTitle: NSLocalizedString("Continue", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Not Now", comment: ""))
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    /// Set once Screen Recording has worked. If it's off again later, an update most
+    /// likely left a stale entry in the permission list (see ScreenRecordingWarning).
+    static var wasGrantedBefore: Bool { UserDefaults.standard.bool(forKey: "screenCaptureWasGranted") }
+    static func rememberGranted() { UserDefaults.standard.set(true, forKey: "screenCaptureWasGranted") }
 
     // A new Screen Recording grant only takes effect after the app restarts.
     static func relaunch() {

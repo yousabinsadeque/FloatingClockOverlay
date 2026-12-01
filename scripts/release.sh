@@ -1,12 +1,23 @@
 #!/bin/bash
 # Build and publish a GitHub release for both apps. Users are NOT offered it until
 # you run scripts/rollout.sh <version>.
-#   scripts/release.sh 1.4.1 "Short notes shown in the update pop-up"
+#   scripts/release.sh 1.5.0                  notes from release-notes/1.5.0-{mac,windows}.md
+#   scripts/release.sh 1.4.1 "Short notes"    same notes for both platforms
+# In a notes file, the first paragraph is the update pop-up text (keep it under ~230
+# characters); the whole file goes on the GitHub release page.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: scripts/release.sh <version> [notes]}"
 NOTES="${2:-Bug fixes and improvements.}"
+MAC_NOTES_FILE="release-notes/$VERSION-mac.md"
+WIN_NOTES_FILE="release-notes/$VERSION-windows.md"
+if [ -f "$MAC_NOTES_FILE" ] && [ -f "$WIN_NOTES_FILE" ]; then
+  MAC_NOTES=$(cat "$MAC_NOTES_FILE"); WIN_NOTES=$(cat "$WIN_NOTES_FILE")
+  RELEASE_BODY=$(printf '## Mac\n\n%s\n\n## Windows\n\n%s\n' "$MAC_NOTES" "$WIN_NOTES")
+else
+  MAC_NOTES="$NOTES"; WIN_NOTES="$NOTES"; RELEASE_BODY="$NOTES"
+fi
 TAG="v$VERSION"
 APP=FloatingClockOverlay
 SIGN_ID="FloatingClockOverlay Local Signing"
@@ -50,8 +61,9 @@ gh run download "$RUN" -n $APP-Windows -D "$OUT/win"
 echo "→ Publishing $TAG"
 (cd "$OUT/win" && zip -q "../$APP-Windows.zip" "$APP.exe")
 gh release create "$TAG" "$OUT/$APP.dmg" "$OUT/$APP-macOS.zip" "$OUT/win/$APP.exe" "$OUT/$APP-Windows.zip" \
-  --title "$TAG" --notes "$NOTES"
-echo "$NOTES" > "$OUT/notes.txt"
+  --title "$TAG" --target "$COMMIT" --notes "$RELEASE_BODY"
+echo "$MAC_NOTES" > "$OUT/notes-mac.txt"
+echo "$WIN_NOTES" > "$OUT/notes-windows.txt"
 
 echo
 echo "✓ Released $TAG on GitHub. Users are not offered it yet."

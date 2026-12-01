@@ -1,39 +1,57 @@
 <Window x:Class="FloatingClockOverlay.ClockWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:FloatingClockOverlay"
         Title="Floating Clock Overlay"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
-        ResizeMode="NoResize"
-        SizeToContent="WidthAndHeight"
+        ResizeMode="CanResize"
+        Width="260" Height="70"
         WindowStartupLocation="Manual">
-    <Border Background="#26000000"
-            BorderBrush="#33FFFFFF"
-            BorderThickness="1"
-            CornerRadius="16"
-            Padding="28,18"
-            MouseLeftButtonDown="Border_MouseLeftButtonDown">
-        <StackPanel HorizontalAlignment="Center">
-            <StackPanel.Effect>
-                <DropShadowEffect Color="Black" Direction="270" ShadowDepth="2" BlurRadius="12" Opacity="0.5" />
-            </StackPanel.Effect>
-            <TextBlock x:Name="ClockText"
-                       Text="12:00:00 PM"
-                       Foreground="White"
-                       FontFamily="Segoe UI"
-                       FontSize="48"
-                       FontWeight="Light"
-                       HorizontalAlignment="Center" />
-            <TextBlock x:Name="DayText"
-                       Foreground="White"
-                       Opacity="0.7"
-                       FontFamily="Segoe UI"
-                       FontSize="16"
-                       HorizontalAlignment="Center"
-                       Visibility="Collapsed" />
-        </StackPanel>
-    </Border>
+    <Grid x:Name="Root">
+        <!-- Nearly invisible fill so the whole card can be grabbed; empty full-screen areas stay click-through. -->
+        <Grid x:Name="Card" Background="#01000000" MouseLeftButtonDown="Card_MouseLeftButtonDown">
+            <Border x:Name="BgFill" />
+            <Grid x:Name="GlassLayer" Visibility="Collapsed" />
+            <local:AnimatedBackground x:Name="Anim" />
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="16,8">
+                <StackPanel HorizontalAlignment="Center">
+                    <Grid x:Name="GlowOuter" HorizontalAlignment="Center">
+                        <Grid.Effect>
+                            <DropShadowEffect x:Name="Shadow2" Direction="270" />
+                        </Grid.Effect>
+                        <local:SpacedText x:Name="ClockText">
+                            <local:SpacedText.Effect>
+                                <DropShadowEffect x:Name="Shadow1" Direction="270" />
+                            </local:SpacedText.Effect>
+                        </local:SpacedText>
+                    </Grid>
+                    <TextBlock x:Name="DayText" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,2,0,0">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="Black" Opacity="0.3" BlurRadius="4" ShadowDepth="1" Direction="270" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <TextBlock x:Name="WeatherText" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,2,0,0"
+                               FontFamily="Segoe UI" FontSize="14" FontWeight="Medium">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="Black" Opacity="0.5" BlurRadius="4" ShadowDepth="1" Direction="270" />
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <TextBlock x:Name="BadgeText" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,2,0,0"
+                               FontFamily="Cascadia Mono, Consolas" FontWeight="Medium" />
+                </StackPanel>
+            </Viewbox>
+            <Border x:Name="BorderLayer" BorderThickness="1.5" />
+            <Grid x:Name="Handles" Visibility="Collapsed" IsHitTestVisible="False">
+                <Rectangle x:Name="DashedOutline" Stroke="#8CFFFFFF" StrokeThickness="1.5" StrokeDashArray="4,2.67" />
+                <Ellipse Width="10" Height="10" Fill="#E6FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5" />
+                <Ellipse Width="10" Height="10" Fill="#E6FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" />
+                <Ellipse Width="10" Height="10" Fill="#E6FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="5" />
+                <Ellipse Width="10" Height="10" Fill="#E6FFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="5" />
+            </Grid>
+        </Grid>
+    </Grid>
 </Window>
