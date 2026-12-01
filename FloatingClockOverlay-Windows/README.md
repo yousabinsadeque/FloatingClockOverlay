@@ -3,22 +3,27 @@
 A native Windows port of the always-on-top clock overlay, built with C# / WPF
 (no Electron, no web wrapper).
 
-## Status: early MVP
+## Features
 
-This is a fresh, from-scratch Windows implementation — the macOS app is built
-entirely on AppKit (`NSWindow`, `NSStatusItem`, `.screenSaver` window levels),
-which has no Windows equivalent, so none of that code could be ported directly.
+A from-scratch WPF implementation with the same features as the macOS app
+(AppKit code can't run on Windows, so each part is re-implemented):
 
-Currently implemented:
-
-- Borderless, transparent, always-on-top clock window
-- Drag to reposition
+- Borderless, transparent, always-on-top clock; drag to move, drag an edge to resize
 - Click-through toggle (`Ctrl+Alt+C`), using `WS_EX_TRANSPARENT`
-- System tray icon with Show/Hide, click-through, and Quit
+- 15 themes: Transparent, Glass, Dark, Light, Neon, Minimal, Custom, live Weather,
+  and the animated pop-culture themes (Toy Story, F1 with team picker, Naruto,
+  Weathering, Your Name, Frozen, One Piece)
+- Clock, Timer and Stopwatch (with laps) modes; tray notification when a timer ends
+- Fonts, weight, size, letter spacing, window opacity, accent and custom colors
+- Size presets, Full Screen (tray › Size), and custom sizes
+- Adaptive color, Show on All Displays, burn-in drift, DVD bounce
+- Launch at Login, clock language with native digits, in-app updater
+- Settings window with the same Clock / Look / Window / General tabs as the Mac
 
-Not yet ported from the macOS app: themes, timer/stopwatch modes,
-adaptive color, burn-in drift, multi-monitor bounce, and the settings UI.
-These can be added incrementally on top of this MVP.
+The Glass theme can't blur the desktop like macOS does, so it uses a tint
+instead. The Weather theme uses Windows location when allowed (Toronto
+otherwise). Settings text reuses the Mac app's `*.lproj/Localizable.strings`
+translations, which are embedded at build time.
 
 ## Building
 

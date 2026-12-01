@@ -2,7 +2,9 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Windows 10 SDK target gives access to Windows location for the Weather theme. -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <RootNamespace>FloatingClockOverlay</RootNamespace>
     <AssemblyName>FloatingClockOverlay</AssemblyName>
     <UseWPF>true</UseWPF>
@@ -15,5 +17,12 @@
     <Copyright>Copyright © 2026 Yousa Bin Sadeque</Copyright>
     <Version>1.4.0</Version>
   </PropertyGroup>
+
+  <!-- Share the Mac app's translations. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\FloatingClockOverlay\es.lproj\Localizable.strings" LogicalName="Strings.es.strings" />
+    <EmbeddedResource Include="..\..\FloatingClockOverlay\ar.lproj\Localizable.strings" LogicalName="Strings.ar.strings" />
+    <EmbeddedResource Include="..\..\FloatingClockOverlay\hi.lproj\Localizable.strings" LogicalName="Strings.hi.strings" />
+  </ItemGroup>
 
 </Project>

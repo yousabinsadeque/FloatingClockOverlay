@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "FloatingClockOverlay-Windows/**"
+      - "FloatingClockOverlay/*.lproj/**"
       - ".github/workflows/windows-build.yml"
   workflow_dispatch:
 

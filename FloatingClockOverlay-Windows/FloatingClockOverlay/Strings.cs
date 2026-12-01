@@ -1,4 +1,7 @@
 using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace FloatingClockOverlay;
 
@@ -39,6 +42,10 @@ public static class Strings
             ["System Default"] = "Predeterminado del sistema",
             ["Reset Position"] = "Restablecer posición",
             ["Quit"] = "Salir",
+            ["Created by"] = "Creado por",
+            ["Lap {0}"] = "Vuelta {0}",
+            ["Timer Finished"] = "Temporizador terminado",
+            ["Your countdown timer has reached zero."] = "Tu temporizador ha llegado a cero.",
         },
         ["ar"] = new()
         {
@@ -73,6 +80,10 @@ public static class Strings
             ["System Default"] = "افتراضي النظام",
             ["Reset Position"] = "إعادة تعيين الموضع",
             ["Quit"] = "إنهاء",
+            ["Created by"] = "من إنشاء",
+            ["Lap {0}"] = "لفة {0}",
+            ["Timer Finished"] = "انتهى المؤقت",
+            ["Your countdown timer has reached zero."] = "وصل المؤقت إلى الصفر.",
         },
         ["hi"] = new()
         {
@@ -107,12 +118,43 @@ public static class Strings
             ["System Default"] = "सिस्टम डिफ़ॉल्ट",
             ["Reset Position"] = "स्थिति रीसेट करें",
             ["Quit"] = "बंद करें",
+            ["Created by"] = "निर्माता",
+            ["Lap {0}"] = "लैप {0}",
+            ["Timer Finished"] = "टाइमर समाप्त",
+            ["Your countdown timer has reached zero."] = "आपका टाइमर शून्य पर पहुंच गया है।",
         },
     };
 
     public static string T(string key)
     {
         var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        return Table.TryGetValue(lang, out var d) && d.TryGetValue(key, out var v) ? v : key;
+        if (Table.TryGetValue(lang, out var d) && d.TryGetValue(key, out var v)) return v;
+        if (MacStrings(lang).TryGetValue(key, out var m)) return m;
+        return key;
     }
+
+    // The Mac app's Localizable.strings files are embedded at build time, so both
+    // apps share one set of translations for the settings they have in common.
+    private static readonly Dictionary<string, Dictionary<string, string>> MacCache = new();
+    private static readonly Regex Entry = new(@"^\s*""((?:[^""\\]|\\.)*)""\s*=\s*""((?:[^""\\]|\\.)*)""\s*;", RegexOptions.Multiline);
+
+    private static Dictionary<string, string> MacStrings(string lang)
+    {
+        if (MacCache.TryGetValue(lang, out var cached)) return cached;
+        var map = new Dictionary<string, string>();
+        try
+        {
+            using var stream = typeof(Strings).Assembly.GetManifestResourceStream($"Strings.{lang}.strings");
+            if (stream != null)
+            {
+                using var reader = new StreamReader(stream, Encoding.UTF8);
+                foreach (Match m in Entry.Matches(reader.ReadToEnd()))
+                    map[Unescape(m.Groups[1].Value)] = Unescape(m.Groups[2].Value);
+            }
+        }
+        catch { }
+        return MacCache[lang] = map;
+    }
+
+    private static string Unescape(string s) => s.Replace("\\\"", "\"").Replace("\\n", "\n").Replace("\\\\", "\\");
 }
